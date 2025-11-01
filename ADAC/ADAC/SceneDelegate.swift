@@ -37,67 +37,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var subscribers: Set<AnyCancellable> = []
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
-        // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-        // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
-        guard let _ = (scene as? UIWindowScene) else { return }
+        // Movie App - Show MovieListView
+        guard let windowScene = (scene as? UIWindowScene) else { return }
 
-        #if targetEnvironment(simulator)
-        ADUser.current.id = "sim"
-        ADUser.current.distanceUnit = .miles
-
-        let showOnboarding = true
-
-        if showOnboarding {
-            guard let windowScene = (scene as? UIWindowScene) else { return }
-            let window = UIWindow(windowScene: windowScene)
-            let vc = OnboardingViewController()
-            window.rootViewController = vc
-            self.window = window
-            window.makeKeyAndVisible()
-        } else {
-            guard let windowScene = (scene as? UIWindowScene) else { return }
-            let window = UIWindow(windowScene: windowScene)
-            let mainTabBar = UIStoryboard(name: "TabBar", bundle: nil).instantiateViewController(withIdentifier: "mainTabBar")
-            window.rootViewController = mainTabBar
-            self.window = window
-            window.makeKeyAndVisible()
-        }
-        #else
-        if ADUser.current.hasFinishedOnboarding {
-            guard let windowScene = (scene as? UIWindowScene) else { return }
-            let window = UIWindow(windowScene: windowScene)
-            let mainTabBar = UIStoryboard(name: "TabBar", bundle: nil).instantiateViewController(withIdentifier: "mainTabBar") as? ADTabBarController
-            mainTabBar?.setSelectedTab(.track)
-            window.rootViewController = mainTabBar
-
-            if let shortcutItem = connectionOptions.shortcutItem,
-               let tabBar = mainTabBar?.tabBar as? ADTabBar {
-                tabBar.shortcutItem = shortcutItem
-            }
-
-            self.window = window
-            window.makeKeyAndVisible()
-        } else {
-            guard let windowScene = (scene as? UIWindowScene) else { return }
-            let window = UIWindow(windowScene: windowScene)
-            let vc = OnboardingViewController()
-            window.rootViewController = vc
-            self.window = window
-            window.makeKeyAndVisible()
-        }
-        #endif
+        let window = UIWindow(windowScene: windowScene)
+        let movieListView = MovieListView()
+        let hostingController = UIHostingController(rootView: movieListView)
+        window.rootViewController = hostingController
+        self.window = window
+        window.makeKeyAndVisible()
 
         let topMostVC = UIApplication.shared.topmostViewController
-
-        let willRestoreState = NSUbiquitousKeyValueStore.default.activityRecorderState != nil
-        guard !willRestoreState else {
-            return
-        }
-
-        if connectionOptions.urlContexts.isEmpty && connectionOptions.shortcutItem == nil {
-            UIApplication.shared.topViewController?.showLaunchSequence()
-        }
         
         AnyDistanceURLHandler.shared.handleURL
             .receive(on: DispatchQueue.main)
